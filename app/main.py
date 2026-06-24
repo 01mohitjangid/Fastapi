@@ -12,9 +12,11 @@ Run locally with::
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
+from app.db.session import init_db
 
 logger = get_logger(__name__)
 
@@ -24,11 +26,13 @@ async def lifespan(app: FastAPI):
     """Manage application startup and shutdown.
 
     The modern FastAPI ``lifespan`` API replaces the deprecated ``on_event``
-    hooks. Step 2 will create the database tables here.
+    hooks. On startup we configure logging and ensure the database schema
+    exists before the app begins serving requests.
     """
 
     configure_logging()
     logger.info("Starting %s", get_settings().app_name)
+    init_db()
     yield
     logger.info("Shutting down %s", get_settings().app_name)
 
@@ -43,6 +47,12 @@ def create_app() -> FastAPI:
         version="1.0.0",
         lifespan=lifespan,
     )
+
+    @app.get("/", include_in_schema=False)
+    def root() -> RedirectResponse:
+        """Redirect the bare root URL to the interactive Swagger docs."""
+
+        return RedirectResponse(url="/docs")
 
     @app.get("/health", tags=["health"], summary="Liveness probe")
     def health() -> dict[str, str]:
