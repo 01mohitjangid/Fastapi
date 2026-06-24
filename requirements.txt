@@ -1,7 +1,7 @@
 # --- Runtime dependencies ---
 fastapi==0.115.6          # Web framework (ASGI) + automatic Swagger docs
 uvicorn[standard]==0.34.0 # ASGI server used to run the app
-sqlmodel==0.0.22          # SQLAlchemy 2.0 + Pydantic v2 models in one layer
+sqlmodel==0.0.38          # SQLAlchemy 2.0 + Pydantic v2 models in one layer
 pydantic-settings==2.7.1  # 12-factor style config loaded from env / .env
 
 # --- Development & testing ---
