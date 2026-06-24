@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+# Discover tests under tests/ and keep output concise.
+testpaths = ["tests"]
+addopts = "-v"
+# Silence third-party deprecation noise (Starlette/FastAPI on Python 3.14);
+# our own code is warning-free.
+filterwarnings = [
+    "ignore::DeprecationWarning:asyncio",
+    "ignore::DeprecationWarning:starlette",
+    "ignore::DeprecationWarning:fastapi",
+]

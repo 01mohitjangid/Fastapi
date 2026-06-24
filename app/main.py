@@ -1,8 +1,7 @@
 """Application entrypoint.
 
-Builds and configures the FastAPI application. Database wiring and the address
-routes are added in later steps; for now this exposes a ``/health`` endpoint so
-the toolchain can be verified end-to-end.
+Builds and configures the FastAPI application: logging, database startup, a
+request-logging middleware, the ``/health`` probe, and the address routes.
 
 Run locally with::
 
@@ -11,7 +10,7 @@ Run locally with::
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 
 from app.api.routes import addresses
@@ -48,6 +47,16 @@ def create_app() -> FastAPI:
         version="1.0.0",
         lifespan=lifespan,
     )
+
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        """Log every incoming request with its method, path and status code."""
+
+        response = await call_next(request)
+        logger.info(
+            "%s %s -> %s", request.method, request.url.path, response.status_code
+        )
+        return response
 
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:
