@@ -94,7 +94,7 @@ The data lives in `address_book.db`. To view it: **New Database Connection →
 SQLite →** set Path to `address_book.db` → **Finish**, then open
 `Tables → addresses → Data`.
 
-![Address rows in DBeaver](docs/screenshots/dbeaver.png)
+![The addresses table data](docs/screenshots/dbeaver.png)
 
 ## Project layout
 
