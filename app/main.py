@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
+from app.api.routes import addresses
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
 from app.db.session import init_db
@@ -59,6 +60,9 @@ def create_app() -> FastAPI:
         """Return a simple OK payload so callers can confirm the app is up."""
 
         return {"status": "ok"}
+
+    # Register the address resource routes.
+    app.include_router(addresses.router)
 
     return app
 
