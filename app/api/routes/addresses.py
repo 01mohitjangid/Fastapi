@@ -1,11 +1,3 @@
-"""HTTP routes for the address resource.
-
-Thin handlers that validate input via Pydantic schemas, delegate the actual
-work to the ``crud`` layer, and translate "not found" into proper 404s. The
-proximity-search route is declared before ``/{address_id}`` so the literal path
-"nearby" is never mistaken for an id.
-"""
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session
 
@@ -26,7 +18,6 @@ def create_address(
     payload: AddressCreate,
     session: Session = Depends(get_session),
 ) -> AddressRead:
-    """Create a new address. Coordinates are validated by the schema."""
 
     return crud.create_address(session, payload)
 
@@ -41,7 +32,6 @@ def list_addresses(
     limit: int = Query(100, ge=1, le=1000, description="Max records to return"),
     session: Session = Depends(get_session),
 ) -> list[AddressRead]:
-    """Return a paginated list of all addresses."""
 
     return crud.list_addresses(session, skip=skip, limit=limit)
 
@@ -57,7 +47,6 @@ def find_nearby(
     distance_km: float = Query(..., gt=0, description="Search radius in kilometres"),
     session: Session = Depends(get_session),
 ) -> list[AddressRead]:
-    """Return every address within ``distance_km`` of the given coordinates."""
 
     return crud.find_addresses_within_distance(
         session, latitude=latitude, longitude=longitude, distance_km=distance_km
@@ -73,7 +62,6 @@ def get_address(
     address_id: int,
     session: Session = Depends(get_session),
 ) -> AddressRead:
-    """Return a single address, or 404 if it does not exist."""
 
     address = crud.get_address(session, address_id)
     if address is None:
@@ -94,7 +82,6 @@ def update_address(
     payload: AddressUpdate,
     session: Session = Depends(get_session),
 ) -> AddressRead:
-    """Partially update an existing address, or 404 if it does not exist."""
 
     address = crud.get_address(session, address_id)
     if address is None:
@@ -114,7 +101,6 @@ def delete_address(
     address_id: int,
     session: Session = Depends(get_session),
 ) -> None:
-    """Delete an address, or 404 if it does not exist."""
 
     address = crud.get_address(session, address_id)
     if address is None:
